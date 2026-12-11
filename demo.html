@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>WebHID demo</title>
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif
+      }
+
+      table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+      }
+
+      th, td {
+        padding: 5px;
+      }
+    </style>
+    <script src="webhid.js"></script>
+  </head>
+<body>
+<h2>Web HID Example</h2>
+
+<p>Open the browser's javascript console to see headset information.</p>
+
+<p><button onclick="selectDevice()">Select device</button> &nbsp; <button onclick="closeDevice()">Close device</button></p>
+
+<p><b>Status:</b> <span id="status">No device selected</span></p>
+
+<hr />
+
+<p>
+<button onclick="redOn()">Red on</button> &nbsp;
+<button onclick="greenOn()">Green on</button> &nbsp; 
+<button onclick="blueOn()">Blue on</button>
+
+<br />
+<br />
+<button onclick="allOff()">All off</button>
+</p>
+
+
+  
+<h3>Inputs</h3>
+
+<table id="dataTable" border="1">
+  <tr>
+    <th>Input Report</th><th>Data</th>
+  </tr>
+</table>
+
+</body>
+</html>
