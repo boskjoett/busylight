@@ -8,3 +8,7 @@ The busylights are USB HID devices that can light up in different colors to indi
 availability to your colleagues.
 
 https://www.plenom.com/products/
+
+The `web` folder contains an example of how to control the busylight from a web page.
+
+The `dotnet`folder contains a .NET program that can control the busylight.
