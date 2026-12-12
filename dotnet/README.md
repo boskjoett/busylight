@@ -12,7 +12,10 @@ Kuando Busylight Alpha (USB) is the intended target device.
 ## Features
 
 - Automatic detection of matching USB HID devices.
-- Preset colors, custom RGB values and switching the light off.
+- Presence presets, custom RGB, adjustable brightness, and all off.
+- Adjustable device-timed blinking, host-driven pulse and rainbow effects.
+- Nine ringtone choices, seven volume levels, and combined light/sound alerts with a five-second automatic stop.
+- Connect, disconnect, and a rolling log of the last 30 successful HID output reports.
 - Periodic keep-alive reports every eight seconds.
 - HID device enumeration for diagnostics.
 - Best-effort switch-off and resource cleanup when exiting.
@@ -35,6 +38,17 @@ Kuando Busylight Alpha (USB) is the intended target device.
 | 6 | White |
 | 7 | Off |
 | 8 | Custom RGB |
+| 9 | Brightness (0–100%) |
+| B | Blink (100–25,500 ms on/off, in 100 ms increments) |
+| P | Pulse |
+| R | Rainbow |
+| S | Ringtone |
+| A | Light and ringtone |
+| C | Connect |
+| D | Disconnect |
+| I | USB diagnostics |
+| L | Report log |
+| X | Clear report log |
 | 0 | Exit |
 
 For custom RGB, enter three integers between 0 and 255 separated by spaces, e.g. `255 128 0` for orange.
@@ -75,7 +89,16 @@ The following describes the current code, not a verified device specification. R
 | 0 | Report ID (0x00) |
 | 1 | Color command (0x10) or keep-alive (0x8F) |
 | 3–5 | Scaled red, green and blue |
-| 61–62 | Footer bytes 0x0F, 0xFF |
+| 2 | Repeat count (1 for light commands) |
+| 6–7 | On/off timing in tenths of a second |
+| 8 | Audio command (0x80 for silence) |
+| 59–62 | Four 0xFF footer bytes |
 | 63–64 | Big-endian sum of bytes 1–62 |
 
 See the repository's [Busylight API v2.2 documentation](../doc/Busylight_API_v_2.2_documentation%20-%20rev_5.pdf) for protocol reference. The current implementation still needs to be checked against that specification and actual hardware.
+
+## Run and validation
+
+From the dotnet folder, run `dotnet run`. Close other Busylight controllers first. Sound requires a speaker-equipped device. Pulse and rainbow use host timers, and selecting another effect cancels the previous one. Disconnect or exit to turn off the device on a best-effort basis.
+
+The report layout now follows the [web showcase](../web/index.html), with the additional leading HID report ID byte required by HidSharp. This changes the previous footer and timing fields. Protocol compliance, sustained illumination, audio, and physical hardware behavior remain unverified. The application uses US English.
