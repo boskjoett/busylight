@@ -1,6 +1,6 @@
 # EPOS UI 20 BL USB Busylight
 
-<img src="doc/EPOS.jpeg" alt="EPOS 20 BL USB status light" width="200">
+<img src="../../doc/EPOS.jpeg" alt="EPOS 20 BL USB status light" width="200">
 
 Open index.html in Chrome or Edge from File Explorer. If WebHID is unavailable, serve the repository with `python -m http.server 8000` and open http://localhost:8000/web/EPOS/. Close EPOS Connect first.
 
