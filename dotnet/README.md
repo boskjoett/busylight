@@ -4,6 +4,12 @@ Experimental C# console application for controlling a Kuando Busylight Alpha con
 
 > **Status:** The implementation has not yet been compiled or validated against physical hardware. Device identifiers and protocol details are provisional.
 
+## Supported hardware
+
+Kuando Busylight Alpha (USB) is the intended target device. Hardware compatibility is pending validation.
+
+<img src="../doc/kuando.png" alt="Kuando Busylight Alpha USB status light" width="300">
+
 ## Features
 
 - Automatic detection of matching USB HID devices.
