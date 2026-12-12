@@ -1,0 +1,56 @@
+using HidSharp;
+namespace BusyLightController;
+public sealed class BusyLightDevice : IDisposable
+{
+    private readonly object sync = new();
+    private HidStream? stream;
+    private Timer? timer;
+    public bool IsConnected { get { lock (sync) return stream != null; } }
+    public bool Connect()
+    {
+        lock (sync)
+        {
+            Disconnect();
+            foreach (var device in DeviceList.Local.GetHidDevices().Where(d =>
+                (d.VendorID == 0x27BB && d.ProductID is 0x3BCA or 0x3BCB or 0x3BCE) ||
+                (d.VendorID == 0x04D8 && d.ProductID == 0xF848)))
+            {
+                try
+                {
+                    if (device.GetMaxOutputReportLength() != BusyLightProtocol.ReportLength || !device.TryOpen(out var opened)) continue;
+                    stream = opened; stream.WriteTimeout = 1000;
+                    Send(BusyLightProtocol.CreateKeepAliveReport());
+                    timer = new Timer(KeepAlive, null, 8000, 8000);
+                    return true;
+                }
+                catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
+                { Disconnect(); }
+            }
+            return false;
+        }
+    }
+    public void SetColor(byte r, byte g, byte b)
+    {
+        lock (sync) Send(BusyLightProtocol.CreateColorReport(r,g,b));
+    }
+    public void TurnOff() => SetColor(0,0,0);
+    private void Send(byte[] report)
+    {
+        if (stream == null) throw new InvalidOperationException("Busylight er ikke tilsluttet.");
+        stream.Write(report,0,report.Length);
+    }
+    private void KeepAlive(object? state)
+    {
+        lock (sync)
+        {
+            if (stream == null) return;
+            try { Send(BusyLightProtocol.CreateKeepAliveReport()); }
+            catch (Exception ex) when (ex is IOException or TimeoutException or ObjectDisposedException) { Disconnect(); }
+        }
+    }
+    public void Disconnect()
+    {
+        lock (sync) { timer?.Dispose(); timer = null; stream?.Dispose(); stream = null; }
+    }
+    public void Dispose() => Disconnect();
+}
