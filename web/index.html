@@ -74,8 +74,8 @@
   </div>
   <footer><a href="simple-demo/demo.html">Original WebHID demo</a> · <a href="../doc/Busylight_API_v_2.2_documentation%20-%20rev_5.pdf">Protocol reference</a></footer>
 </main>
-<script type="module">
-  import { KuandoBusyLight, TONES } from "./kuando.js";
+<script src="kuando.js"></script>
+<script>
   const light = new KuandoBusyLight();
   const $ = id => document.getElementById(id);
   let generation = 0;
