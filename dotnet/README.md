@@ -7,7 +7,7 @@ Experimental C# console application for controlling a Kuando Busylight Alpha con
 ## Features
 
 - Automatic detection of matching USB HID devices.
-- Preset colours, custom RGB values and switching the light off.
+- Preset colors, custom RGB values and switching the light off.
 - Periodic keep-alive reports every eight seconds.
 - HID device enumeration for diagnostics.
 - Best-effort switch-off and resource cleanup when exiting.
@@ -37,7 +37,7 @@ Alternatively, open `BusyLightController.csproj` in Visual Studio and press F5.
 
 ## Console controls
 
-The console interface uses English labels.
+The console interface uses US English (en-US).
 
 | Key | Action |
 | --- | --- |
@@ -87,7 +87,7 @@ The following describes the current code, not a verified device specification. R
 | Buffer index (zero-based) | Current implementation |
 | --- | --- |
 | 0 | Report ID (0x00) |
-| 1 | Colour command (0x10) or keep-alive (0x8F) |
+| 1 | Color command (0x10) or keep-alive (0x8F) |
 | 3–5 | Scaled red, green and blue |
 | 61–62 | Footer bytes 0x0F, 0xFF |
 | 63–64 | Big-endian sum of bytes 1–62 |
@@ -100,6 +100,10 @@ See the repository's [Busylight API v2.2 documentation](../doc/Busylight_API_v_2
 - **Device not found:** Reconnect the light, close competing software and run the HID diagnostics. Compare VID, PID and output report length with the current filter.
 - **Light does not respond or turns off:** Verify the command layout, checksum, report length and keep-alive behavior against the API documentation and hardware.
 - **USB disconnected:** Restart the application after reconnecting the device.
+
+## Language conventions
+
+Use US English (en-US) for all application-defined UI text, error messages, source code comments, identifiers, documentation, and commit messages. Operating system and third-party library messages may follow the system locale.
 
 ## Limitations and future work
 
