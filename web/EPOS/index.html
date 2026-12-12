@@ -148,8 +148,7 @@
   for (const mode of ["blink", "pulse", "rainbow"])
     $(mode).onclick = () => run(() => animate(mode), "Effect running: " + mode);
   $("ring").onclick = () => {
-    if (confirm("This test may play a loud ringtone. Continue?"))
-      run(() => light.ring(), "Ringtone trigger sent.");
+    run(() => light.ring(), "Ringtone trigger sent.");
   };
   document.querySelectorAll("[data-color]").forEach(button => button.onclick = () => {
     $("color").value = button.dataset.color;
