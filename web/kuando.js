@@ -9,7 +9,7 @@ const DEVICE_FILTERS = [
   { vendorId: MICROCHIP_VENDOR_ID, productId: 0xF848 }
 ];
 
-export const TONES = Object.freeze({
+const TONES = Object.freeze({
   "Open Office": 0x88, "Quiet": 0x90, "Funky": 0x98,
   "Fairy Tale": 0xA0, "Kuando Train": 0xA8, "Telephone Nordic": 0xB0,
   "Telephone Original": 0xB8, "Telephone Pick Me Up": 0xC0, "Buzz": 0xD8
@@ -30,20 +30,20 @@ function finish(report) {
 }
 
 // Timing values are in tenths of a second; RGB values are percentages.
-export function createLightReport({ red = 0, green = 0, blue = 0, on = 50, off = 0, audio = 0 } = {}) {
+function createLightReport({ red = 0, green = 0, blue = 0, on = 50, off = 0, audio = 0 } = {}) {
   const report = new Uint8Array(REPORT_LENGTH);
   report.set([0x10, 1, integer(red, 100), integer(green, 100),
     integer(blue, 100), integer(on, 255), integer(off, 255), integer(audio, 255)]);
   return finish(report);
 }
 
-export function createKeepAliveReport() {
+function createKeepAliveReport() {
   const report = new Uint8Array(REPORT_LENGTH);
   report[0] = 0x8F;
   return finish(report);
 }
 
-export class KuandoBusyLight extends EventTarget {
+class KuandoBusyLight extends EventTarget {
   #device = null;
   #timer = null;
   #queue = Promise.resolve();
