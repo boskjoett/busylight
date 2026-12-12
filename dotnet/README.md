@@ -1,12 +1,11 @@
 # Kuando Busylight Controller (.NET 11)
 
-Experimental C# console application for controlling a Kuando Busylight Alpha connected to a Windows PC via USB. It communicates directly with the device using HID reports through HidSharp, without relying on the manufacturer's application.
-
-> **Status:** The implementation has not yet been compiled or validated against physical hardware. Device identifiers and protocol details are provisional.
+C# console application for controlling a Kuando Busylight Alpha connected to a Mac or Windows PC via USB. 
+It communicates directly with the device using HID reports through HidSharp, without relying on the manufacturer's application.
 
 ## Supported hardware
 
-Kuando Busylight Alpha (USB) is the intended target device. Hardware compatibility is pending validation.
+Kuando Busylight Alpha (USB) is the intended target device.
 
 <img src="../doc/kuando-busylight.jpeg" alt="Kuando Busylight Alpha USB status light" width="300">
 
@@ -23,27 +22,8 @@ Kuando Busylight Alpha (USB) is the intended target device. Hardware compatibili
 - Windows PC and a USB-connected Kuando Busylight Alpha.
 - [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 - [HidSharp 2.1.0](https://www.nuget.org/packages/HidSharp/2.1.0), restored automatically by NuGet.
-- Visual Studio with .NET 11 support (optional).
-
-## Build and run
-
-Close kuandoHUB or other software controlling the light before testing.
-
-From the repository root, open PowerShell and run:
-
-```powershell
-cd dotnet
-dotnet --list-sdks
-dotnet restore
-dotnet build
-dotnet run
-```
-
-Alternatively, open `BusyLightController.csproj` in Visual Studio and press F5.
 
 ## Console controls
-
-The console interface uses US English (en-US).
 
 | Key | Action |
 | --- | --- |
@@ -99,24 +79,3 @@ The following describes the current code, not a verified device specification. R
 | 63–64 | Big-endian sum of bytes 1–62 |
 
 See the repository's [Busylight API v2.2 documentation](../doc/Busylight_API_v_2.2_documentation%20-%20rev_5.pdf) for protocol reference. The current implementation still needs to be checked against that specification and actual hardware.
-
-## Troubleshooting
-
-- **SDK not found:** Check that an SDK supporting `net11.0` appears in `dotnet --list-sdks`.
-- **Device not found:** Reconnect the light, close competing software and run the HID diagnostics. Compare VID, PID and output report length with the current filter.
-- **Light does not respond or turns off:** Verify the command layout, checksum, report length and keep-alive behavior against the API documentation and hardware.
-- **USB disconnected:** Restart the application after reconnecting the device.
-
-## Language conventions
-
-Use US English (en-US) for all application-defined UI text, error messages, source code comments, identifiers, documentation, and commit messages. Operating system and third-party library messages may follow the system locale.
-
-## Limitations and future work
-
-- Compile and test on Windows with .NET 11 and physical hardware.
-- Verify device identifiers, report layout and keep-alive behavior.
-- Add automated protocol tests.
-- Add blinking and automatic USB reconnection.
-- Consider a reusable class library, system tray UI and presence integration.
-
-No hardware compatibility or successful build is claimed yet.
