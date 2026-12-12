@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuando Busylight Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #eef2f6; color: #172437; }
+    main { max-width: 1000px; margin: auto; padding: 32px 20px; }
+    header, section { background: white; border: 1px solid #d5dce5; border-radius: 16px; padding: 24px; margin-bottom: 16px; }
+    h1, h2 { margin: 0 0 12px; line-height: 1.2; }
+    h1 { font-size: 32px; } h2 { font-size: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    button, select, input { font: inherit; }
+    button { border: 1px solid #b8c5d5; border-radius: 8px; padding: 9px 14px; background: white; color: inherit; cursor: pointer; }
+    button.primary { background: #184a82; color: white; border-color: #184a82; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    label { display: block; margin: 12px 0; }
+    input[type=range] { width: 100%; }
+    input[type=number] { width: 90px; }
+    #preview { width: 72px; height: 72px; border-radius: 50%; background: #202630; border: 5px solid #dbe1e9; }
+    #log { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; font-size: 12px; }
+    .muted { color: #52647a; } a { color: #184a82; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="muted">USB HID / INTERACTIVE SHOWCASE</p>
+    <h1>Kuando Busylight Studio</h1>
+    <p>Explore colors, brightness, light patterns, and the built-in speaker on compatible Kuando USB devices.</p>
+    <div class="row"><button id="connect" class="primary">Connect device</button><button id="disconnect" disabled>Disconnect</button><button id="off" data-control disabled>All off</button></div>
+    <p id="status" role="status" aria-live="polite">Not connected.</p>
+    <p class="muted">Use Chrome or Edge over HTTPS or localhost. Close other Busylight software first. Hardware validation is pending.</p>
+  </header>
+  <div class="grid">
+    <section>
+      <h2>Presence presets</h2>
+      <div class="row" id="presets">
+        <button data-control data-color="#00ff00" disabled>Available</button>
+        <button data-control data-color="#ff0000" disabled>Busy</button>
+        <button data-control data-color="#8000ff" disabled>Do not disturb</button>
+        <button data-control data-color="#ffff00" disabled>Away</button>
+        <button data-control data-color="#0000ff" disabled>Incoming call</button>
+        <button data-control data-color="#ffffff" disabled>White</button>
+      </div>
+      <h2 style="margin-top:24px">Custom color</h2>
+      <div class="row"><div id="preview" aria-label="Selected color preview"></div><label>RGB color <input id="color" type="color" value="#00ff00"></label></div>
+      <label>Brightness: <output id="brightnessValue">100</output>% <input id="brightness" type="range" min="0" max="100" value="100"></label>
+      <button id="solid" data-control disabled>Apply solid color</button>
+    </section>
+    <section>
+      <h2>Light patterns</h2>
+      <label>On time (ms) <input id="onTime" type="number" min="100" max="25500" step="100" value="500"></label>
+      <label>Off time (ms) <input id="offTime" type="number" min="100" max="25500" step="100" value="500"></label>
+      <div class="row"><button id="blink" data-control disabled>Blink</button><button id="pulse" data-control disabled>Pulse</button><button id="rainbow" data-control disabled>Rainbow</button></div>
+      <p class="muted">Blink uses device timing. Pulse and rainbow use browser-driven color updates; keep this tab active.</p>
+    </section>
+    <section>
+      <h2>Sound and call alerts</h2>
+      <label>Ringtone <select id="tone"></select></label>
+      <label>Volume: <output id="volumeValue">2</output> / 7 <input id="volume" type="range" min="1" max="7" value="2"></label>
+      <div class="row"><button id="ring" data-control disabled>Play ringtone</button><button id="alert" data-control disabled>Light + ringtone</button><button id="stopSound" data-control disabled>Stop sound and light</button></div>
+      <p class="muted">Sound requires a speaker-equipped model. Alerts automatically stop after five seconds. Start at low volume.</p>
+    </section>
+    <section>
+      <h2>USB diagnostics</h2>
+      <pre id="deviceInfo">No device selected.</pre>
+      <button id="clearLog">Clear report log</button>
+      <pre id="log" aria-label="Output report log"></pre>
+    </section>
+  </div>
+  <footer><a href="demo.html">Original WebHID demo</a> · <a href="../doc/Busylight_API_v_2.2_documentation%20-%20rev_5.pdf">Protocol reference</a></footer>
+</main>
+<script type="module">
+  import { KuandoBusyLight, TONES } from "./kuando.js";
+  const light = new KuandoBusyLight();
+  const $ = id => document.getElementById(id);
+  let generation = 0;
+  let timer = null;
+  let busy = false;
+  const lines = [];
+
+  for (const [name, value] of Object.entries(TONES)) {
+    $("tone").add(new Option(name, value));
+  }
+
+  function refresh() {
+    $("connect").disabled = busy || light.connected || !navigator.hid;
+    $("disconnect").disabled = busy || !light.connected;
+    document.querySelectorAll("[data-control]").forEach(button => button.disabled = busy || !light.connected);
+    const device = light.device;
+    $("deviceInfo").textContent = device
+      ? device.productName + "\nVID: 0x" + device.vendorId.toString(16).toUpperCase() + "\nPID: 0x" + device.productId.toString(16).toUpperCase()
+      : "No device selected.";
+  }
+
+  function stopEffect() {
+    generation++;
+    clearTimeout(timer);
+    timer = null;
+  }
+
+  function color(factor = 1) {
+    const hex = $("color").value.slice(1);
+    const values = [0, 2, 4].map(index => Math.round(parseInt(hex.slice(index, index + 2), 16) / 255 * Number($("brightness").value) * factor));
+    return { red: values[0], green: values[1], blue: values[2] };
+  }
+
+  function preview() {
+    $("brightnessValue").value = $("brightness").value;
+    $("volumeValue").value = $("volume").value;
+    const { red, green, blue } = color();
+    $("preview").style.background = "rgb(" + [red, green, blue].map(value => Math.round(value * 2.55)).join(",") + ")";
+  }
+
+  async function run(action, message) {
+    if (busy) return;
+    stopEffect();
+    busy = true;
+    refresh();
+    try {
+      await action();
+      $("status").textContent = message;
+    } catch (error) {
+      $("status").textContent = error.message;
+    } finally {
+      busy = false;
+      refresh();
+    }
+  }
+
+  function animate(mode) {
+    const token = generation;
+    const start = performance.now();
+    async function frame() {
+      if (token !== generation || !light.connected) return;
+      const elapsed = performance.now() - start;
+      const phase = elapsed / 2000 * Math.PI * 2;
+      const rgb = mode === "pulse" ? color((1 - Math.cos(phase)) / 2) :
+        Object.fromEntries(["red", "green", "blue"].map((key, index) =>
+          [key, Math.round(Number($("brightness").value) * (1 + Math.cos(phase / 3 - index * Math.PI * 2 / 3)) / 2)]));
+      try {
+        await light.light(rgb);
+        if (token === generation) timer = setTimeout(frame, 100);
+      } catch (error) {
+        stopEffect();
+        $("status").textContent = error.message;
+      }
+    }
+    return frame();
+  }
+
+  function sound(withLight) {
+    const audio = Number($("tone").value) + Number($("volume").value);
+    const token = generation;
+    return light.light({ ...(withLight ? color() : {}), on: 50, off: 0, audio }).then(() => {
+      timer = setTimeout(() => {
+        if (token === generation) run(() => light.off(), "Alert stopped.");
+      }, 5000);
+    });
+  }
+
+  $("connect").onclick = () => run(async () => {
+    if (!await light.connect()) throw new Error("No device selected.");
+  }, "Connected. Select a feature.");
+  $("disconnect").onclick = () => run(() => light.disconnect(), "Disconnected.");
+  $("off").onclick = $("stopSound").onclick = () => run(() => light.off(), "All off.");
+  $("solid").onclick = () => run(() => light.light({ ...color(), audio: 0x80 }), "Solid color sent.");
+  $("blink").onclick = () => run(() => {
+    if (!$("onTime").checkValidity() || !$("offTime").checkValidity() || !$("onTime").value || !$("offTime").value)
+      throw new Error("Enter on and off times from 100 to 25,500 ms in 100 ms increments.");
+    return light.light({ ...color(), on: Number($("onTime").value) / 100, off: Number($("offTime").value) / 100, audio: 0x80 });
+  }, "Blink command sent.");
+  $("pulse").onclick = () => run(() => animate("pulse"), "Pulsing.");
+  $("rainbow").onclick = () => run(() => animate("rainbow"), "Rainbow cycling.");
+  $("ring").onclick = () => run(() => sound(false), "Ringtone command sent.");
+  $("alert").onclick = () => run(() => sound(true), "Combined alert command sent.");
+  document.querySelectorAll("[data-color]").forEach(button => button.onclick = () => {
+    $("color").value = button.dataset.color;
+    preview();
+    $("solid").click();
+  });
+  for (const id of ["color", "brightness", "volume"]) $(id).oninput = preview;
+  $("clearLog").onclick = () => { lines.length = 0; $("log").textContent = ""; };
+  light.addEventListener("change", () => {
+    if (!light.connected) { stopEffect(); $("status").textContent = "Device disconnected."; }
+    refresh();
+  });
+  light.addEventListener("error", event => { stopEffect(); $("status").textContent = event.detail.message; });
+  light.addEventListener("report", event => {
+    lines.unshift(new Date().toLocaleTimeString("en-US") + "  " + Array.from(event.detail, byte => byte.toString(16).padStart(2, "0")).join(" "));
+    if (lines.length > 30) lines.pop();
+    $("log").textContent = lines.join("\n");
+  });
+  if (!navigator.hid) $("status").textContent = "WebHID is unavailable. Use Chrome or Edge in a secure context.";
+  preview();
+  refresh();
+</script>
+</body>
+</html>
