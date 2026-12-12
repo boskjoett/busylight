@@ -4,7 +4,9 @@ A standalone WebHID showcase for compatible Kuando USB Busylights. The original 
 
 ## Run locally
 
-From the repository root, run:
+Open index.html directly from File Explorer in desktop Chrome or Edge. Classic JavaScript loading avoids the local ES module CORS restriction. WebHID availability depends on browser security policies; if it is unavailable, use localhost instead.
+
+To serve the application locally, from the repository root, run:
 
 ```sh
 python -m http.server 8000
