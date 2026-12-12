@@ -36,7 +36,7 @@ public sealed class BusyLightDevice : IDisposable
     public void TurnOff() => SetColor(0,0,0);
     private void Send(byte[] report)
     {
-        if (stream == null) throw new InvalidOperationException("Busylight er ikke tilsluttet.");
+        if (stream == null) throw new InvalidOperationException("Busylight is not connected.");
         stream.Write(report,0,report.Length);
     }
     private void KeepAlive(object? state)
