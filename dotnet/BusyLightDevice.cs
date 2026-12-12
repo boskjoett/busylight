@@ -2,6 +2,9 @@ using HidSharp;
 namespace BusyLightController;
 public sealed class BusyLightDevice : IDisposable
 {
+    private const int KuandoVendorId = 0x27BB;
+    private const int MicrochipVendorId = 0x04D8;
+
     private readonly object sync = new();
     private HidStream? stream;
     private Timer? timer;
@@ -12,8 +15,8 @@ public sealed class BusyLightDevice : IDisposable
         {
             Disconnect();
             foreach (var device in DeviceList.Local.GetHidDevices().Where(d =>
-                (d.VendorID == 0x27BB && d.ProductID is 0x3BCA or 0x3BCB or 0x3BCE) ||
-                (d.VendorID == 0x04D8 && d.ProductID == 0xF848)))
+                (d.VendorID == KuandoVendorId && d.ProductID is 0x3BCA or 0x3BCB or 0x3BCE) ||
+                (d.VendorID == MicrochipVendorId && d.ProductID == 0xF848)))
             {
                 try
                 {
