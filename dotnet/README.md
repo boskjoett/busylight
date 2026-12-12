@@ -37,7 +37,7 @@ Alternatively, open `BusyLightController.csproj` in Visual Studio and press F5.
 
 ## Console controls
 
-The current console interface uses Danish labels.
+The console interface uses English labels.
 
 | Key | Action |
 | --- | --- |
