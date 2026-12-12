@@ -8,7 +8,7 @@ Experimental C# console application for controlling a Kuando Busylight Alpha con
 
 Kuando Busylight Alpha (USB) is the intended target device. Hardware compatibility is pending validation.
 
-<img src="../doc/kuando.png" alt="Kuando Busylight Alpha USB status light" width="300">
+<img src="../doc/kuando-busylight.jpeg" alt="Kuando Busylight Alpha USB status light" width="300">
 
 ## Features
 
