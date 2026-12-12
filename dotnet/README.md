@@ -1,4 +1,4 @@
-# Kuando Busylight Controller (.NET 11)
+# Kuando Busylight Controller
 
 C# console application for controlling a Kuando Busylight Alpha connected to a Mac or Windows PC via USB. 
 It communicates directly with the device using HID reports through HidSharp, without relying on the manufacturer's application.
