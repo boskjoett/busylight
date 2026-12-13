@@ -4,6 +4,15 @@ namespace HealthMonitor;
 
 public static class EposBusyLightProtocol
 {
+    public static byte[] Audio(int length, params byte[] payload)
+    {
+        if (length < payload.Length + 1) throw new ArgumentOutOfRangeException(nameof(length));
+        var report = new byte[length];
+        report[0] = 1;
+        Array.Copy(payload, 0, report, 1, payload.Length);
+        return report;
+    }
+
     public static byte[] Color(int length, byte[] rgb)
     {
         if (length < 10 || length > 65) throw new ArgumentOutOfRangeException(nameof(length));
