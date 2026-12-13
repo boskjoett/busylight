@@ -72,6 +72,12 @@ public sealed class BusyLightMonitor : IDisposable
                 player.LoadTimeout = 1000;
                 player.Play();
             }
+            else if (device?.Name == "EPOS")
+            {
+                device.PlayBuiltInRingtone();
+                Log("EPOS built-in ringtone triggered.");
+                return;
+            }
             else if (device?.SupportsAudio == true && settings.EnableExperimentalKuandoAudio &&
                 KuandoBusyLightProtocol.TryEncodeAudio(alert.Ringtone, alert.VolumePercent, out var encoded))
                 audio = encoded;
