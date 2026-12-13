@@ -12,4 +12,5 @@ The `web` folder contains an example of how to control the busylight from a web 
 
 The `dotnet`folder contains a .NET program that can control the busylight.
 
-Product homepage: https://www.plenom.com/products/
+The `health-monitor` folder contains a .NET Framework 4.8 application that controls the busylight 
+indication based on the value of a Prometheus gauge that is polled periodically.
