@@ -21,7 +21,7 @@ public sealed class UsbBusyLightDevice : IBusyLightDevice
     }
 
     public string Name => kuando ? "Kuando" : "EPOS";
-    public bool SupportsAudio => kuando;
+    public bool SupportsAudio => true;
 
     public static IBusyLightDevice? Connect(string type)
     {
@@ -53,6 +53,14 @@ public sealed class UsbBusyLightDevice : IBusyLightDevice
     public void Apply(byte[] rgb, byte audio) => Send(kuando
         ? KuandoBusyLightProtocol.Color(rgb, audio: audio)
         : EposBusyLightProtocol.Color(length, rgb));
+
+    public void PlayBuiltInRingtone()
+    {
+        if (kuando) throw new NotSupportedException();
+        Send(EposBusyLightProtocol.Audio(length, 0x04, 0x06));
+        System.Threading.Thread.Sleep(500);
+        Send(EposBusyLightProtocol.Audio(length, 0x09, 0x04, 0x01, 0x03, 0x01));
+    }
 
     public void KeepAlive()
     {
