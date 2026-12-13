@@ -28,7 +28,8 @@ public sealed class BusyLightMonitor : IDisposable
     {
         this.settings = settings;
         state = settings.ErrorState;
-        timer = new Timer(Tick, null, 0, Timeout.Infinite);
+        timer = new Timer(Tick, null, Timeout.Infinite, Timeout.Infinite);
+        timer.Change(0, Timeout.Infinite);
     }
 
     public void SetValue(double value)
