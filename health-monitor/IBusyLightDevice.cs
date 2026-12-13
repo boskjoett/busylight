@@ -8,4 +8,5 @@ public interface IBusyLightDevice : IDisposable
     bool SupportsAudio { get; }
     void Apply(byte[] rgb, byte audio);
     void KeepAlive();
+    void PlayBuiltInRingtone();
 }
